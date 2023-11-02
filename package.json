@@ -1,0 +1,30 @@
+{
+  "name": "nuxt-app",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "build": "nuxt build",
+    "dev": "nuxt dev",
+    "generate": "nuxt generate",
+    "preview": "nuxt preview",
+    "postinstall": "nuxt prepare"
+  },
+  "devDependencies": {
+    "@antfu/eslint-config": "^0.38.6",
+    "@nuxt/devtools": "latest",
+    "eslint": "^8.42.0",
+    "nuxt": "^3.8.0",
+    "sass": "1.54.9",
+    "stylelint": "^15.7.0",
+    "stylelint-config-standard": "^32.0.0",
+    "stylelint-config-standard-scss": "^8.0.0",
+    "stylelint-config-standard-vue": "^1.0.0",
+    "stylelint-scss": "^4.7.0",
+    "stylelint-stylistic": "^0.4.2",
+    "vue": "^3.3.7",
+    "vue-router": "^4.2.5"
+  },
+  "lint-staged": {
+    "*": "eslint --fix"
+  }
+}
