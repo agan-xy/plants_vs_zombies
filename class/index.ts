@@ -11,6 +11,10 @@
  * destoryI：当前执行销毁动画的索引
  * check： 碰撞检测
  */
+function getRowAndCol(x: number, y: number) {
+  const ceil = Math.ceil
+  return { row: ceil(x / 100) - 1, col: ceil(y / 100) - 1 }
+}
 class BaseClass {
   ctx!: CanvasRenderingContext2D
   hp!: number
@@ -21,6 +25,10 @@ class BaseClass {
   x!: number
   y!: number
   role!: 'plant' | 'zombie'
+  id!: string
+  isDie!: boolean
+  row!: number
+  col!: number
   images!: string[]
   imgI!: number
   destoryImages!: string[]
@@ -28,7 +36,9 @@ class BaseClass {
   currentImage?: string
   animationId?: number
   constructor(baseAttr: BaseAttr) {
-    Object.assign(this, baseAttr)
+    const { row, col } = getRowAndCol(baseAttr.x, baseAttr.y)
+    Object.assign(this, baseAttr, { isDie: false, id: Math.random().toFixed(6) * 10 ** 6 }, { x: row * 100 + 50, y: col * 100 + 50, row, col })
+    this.draw()
   }
 
   moveX() {
@@ -39,27 +49,33 @@ class BaseClass {
     this.y += this.speed
   }
 
-  draw(createOrDie: boolean) {
-    // createOrDie: true 存活 false 死亡
-    if (createOrDie) {
-      if (this.imgI < this.images.length)
+  draw() {
+    if (!this.isDie) {
+      if (this.imgI < this.images.length - 1)
         this.imgI += 1
       else
         this.imgI = 0
       this.create()
     }
     else {
-      if (this.destoryI < this.destoryImages.length)
+      if (this.destoryI < this.destoryImages.length - 1)
         this.destoryI += 1
       else
         this.destoryI = 0
       this.die()
     }
-    this.animationId = requestAnimationFrame(() => this.draw(createOrDie))
+    // this.animationId = requestAnimationFrame(this.draw.bind(this))
   }
 
   create() {
     this.currentImage = this.images[this.imgI]
+    const { currentImage: url, w, h, x, y } = this
+    const image = new Image()
+    image.src = url
+    image.onload = () => {
+      this.clearRect()
+      this.ctx.drawImage(image, x - w / 2, y - h / 2, w, h)
+    }
   }
 
   die() {
@@ -71,7 +87,7 @@ class BaseClass {
 
   private clearRect() {
     if (this.animationId) {
-      cancelAnimationFrame(this.animationId)
+      // cancelAnimationFrame(this.animationId)
       this.animationId = undefined
     }
     const { x, y, w, h } = this
