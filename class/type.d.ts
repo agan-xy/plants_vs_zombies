@@ -1,24 +1,40 @@
-interface BaseAttr {
+interface Bullets {
   ctx: CanvasRenderingContext2D
-  hp: number
-  speed: number
-  w: number
-  h: number
-  attack: number
-  x: number
-  y:number
-  role: 'plant' | 'zombie'
-  id: string
-  isDie: boolean
   row: number
   col: number
-  images: string[]
-  imgI: number
-  destoryImages: string[]
-  destoryI: number
-  currentImage: string
+  x: number
+  y: number
+  damage: number
+  speedX: number
+  speedY: number
+  images?: string[]
+  imgI?: number
+  currentImage?: string
+  bulletType: string
+  w: number
+  h: number
+  attack: boolean
+  role: 'bullet'
+}
+interface BaseAttr extends Bullets {
+  hp: number
+  role: 'plant' | 'zombie' | 'bullet'
+  id: string
+  isDie: boolean
+  animations: Record<keyof AnimationPath, string[]>
 }
 interface Plant extends BaseAttr{
-  imageDir: string
+  imageKey: string
 }
 
+interface AnimationPath {
+  // 普通
+  idle: string[]
+  // 攻击
+  attack: string[]
+  // 受伤
+  injuried: string[]
+  // 死亡
+  die: string[]
+}
+// export type const Animation

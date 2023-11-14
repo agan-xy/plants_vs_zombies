@@ -1,3 +1,7 @@
+import { BaseClass } from './base'
+import { Bullet } from './bullet'
+import { mapAniations } from './mappingAninationPaths'
+
 /**
  * hp:血量
  * speed:移速
@@ -11,60 +15,23 @@
  * destoryI：当前执行销毁动画的索引
  * check： 碰撞检测
  */
-function getRowAndCol(x: number, y: number) {
-  const ceil = Math.ceil
-  return { row: ceil(x / 100) - 1, col: ceil(y / 100) - 1 }
-}
-class BaseClass {
-  ctx!: CanvasRenderingContext2D
-  hp!: number
-  speed!: number
-  attack!: number
-  w!: number
-  h!: number
-  x!: number
-  y!: number
-  role!: 'plant' | 'zombie'
-  id!: string
-  isDie!: boolean
-  row!: number
-  col!: number
-  images!: string[]
-  imgI!: number
-  destoryImages!: string[]
-  destoryI!: number
-  currentImage?: string
-  animationId?: number
-  constructor(baseAttr: BaseAttr) {
-    const { row, col } = getRowAndCol(baseAttr.x, baseAttr.y)
-    Object.assign(this, baseAttr, { isDie: false, id: Math.random().toFixed(6) * 10 ** 6 }, { x: row * 100 + 50, y: col * 100 + 50, row, col })
-    this.draw()
-  }
 
-  moveX() {
-    this.x += this.speed
-  }
-
-  moveY() {
-    this.y += this.speed
+export class Plants extends BaseClass {
+  constructor(plantsAttr: Plant) {
+    const { imageKey } = pick(plantsAttr, 'imageKey')
+    const animations = mapAniations[imageKey]
+    super(Object.assign({}, { speed: 0, role: 'plant', w: 80, h: 80, animations }, omit(plantsAttr, 'imageKey')))
   }
 
   draw() {
-    if (!this.isDie) {
-      if (this.imgI < this.images.length - 1)
-        this.imgI += 1
-      else
-        this.imgI = 0
+    if (this.imgI < this.images.length - 1)
+      this.imgI += 1
+    else
+      this.imgI = 0
+    if (!this.isDie)
       this.create()
-    }
-    else {
-      if (this.destoryI < this.destoryImages.length - 1)
-        this.destoryI += 1
-      else
-        this.destoryI = 0
+    else
       this.die()
-    }
-    // this.animationId = requestAnimationFrame(this.draw.bind(this))
   }
 
   create() {
@@ -79,41 +46,27 @@ class BaseClass {
   }
 
   die() {
-    if (this.destoryImages.length)
-      this.currentImage = this.destoryImages[this.destoryI]
-    else
-      this.clearRect()
+    this.status = 'die'
+    this.setImage()
+    // 执行死亡动画
+    this.clearRect()
   }
 
-  private clearRect() {
-    if (this.animationId) {
-      // cancelAnimationFrame(this.animationId)
-      this.animationId = undefined
-    }
-    const { x, y, w, h } = this
-    this.ctx.clearRect(x - w / 2, y - h / 2, w, h)
-  }
-
-  getRect() {
-    const { x, y, w, h } = this
-    return { x, y, w, h }
-  }
-
-  reduceHp(hp: number) {
-    if (this.hp <= hp)
-      return this.die()
-    this.hp -= hp
-  }
-}
-
-export class Plants extends BaseClass {
-  constructor(plantsAttr: BaseAttr) {
-    super(Object.assign({}, plantsAttr, { speed: 0, role: 'plant' }))
+  createAttack() {
+    const { ctx, col, row, x, y, damage, speedX, speedY, bulletType } = this
+    return new Bullet({ col, row, x, y, damage, speedX, speedY, bulletType, w: 40, h: 40, attack: false, ctx, role: 'bullet' })
   }
 }
 
 export class Zombie extends BaseClass {
   constructor(zombiesAttr: BaseAttr) {
     super(Object.assign({}, zombiesAttr, { role: 'zombie' }))
+  }
+
+  draw() {}
+  // 有错误 只为 animation 对象不报错而添加
+  createAttack() {
+    const { ctx, col, row, x, y, damage, speedX, speedY, bulletType } = this
+    return new Bullet({ col, row, x, y, damage, speedX, speedY, bulletType, w: 40, h: 20, attack: false, ctx, role: 'bullet' })
   }
 }
