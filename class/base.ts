@@ -2,7 +2,8 @@ function getRowAndCol(x: number, y: number) {
   const ceil = Math.ceil
   return { row: ceil(x / 100) - 1, col: ceil(y / 100) - 1 }
 }
-export class BaseClass implements BaseAttr {
+// 抽象工厂
+export abstract class BaseClass implements BaseAttr {
   ctx!: CanvasRenderingContext2D
   hp!: number
   // 自身移动
@@ -26,7 +27,6 @@ export class BaseClass implements BaseAttr {
   imgI = 0
   animations: Record<keyof AnimationPath, string[]> = { idle: [], die: [], attack: [], injuried: [] }
   currentImage?: string
-  animationId?: number
   status: keyof AnimationPath = 'idle'
   constructor(baseAttr: BaseAttr) {
     const { row, col } = getRowAndCol(baseAttr.x, baseAttr.y)
@@ -39,10 +39,6 @@ export class BaseClass implements BaseAttr {
   }
 
   clearRect() {
-    if (this.animationId) {
-      // cancelAnimationFrame(this.animationId)
-      this.animationId = undefined
-    }
     const { x, y, w, h } = this
     this.ctx.clearRect(x - w / 2, y - h / 2, w, h)
   }

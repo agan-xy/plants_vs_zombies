@@ -1,5 +1,5 @@
 interface Bullets {
-  ctx: CanvasRenderingContext2D
+  ctx?: CanvasRenderingContext2D
   row: number
   col: number
   x: number
@@ -24,6 +24,10 @@ interface BaseAttr extends Bullets {
   animations: Record<keyof AnimationPath, string[]>
 }
 interface Plant extends BaseAttr{
+  imageKey: string
+}
+
+interface Zombie extends BaseAttr{
   imageKey: string
 }
 

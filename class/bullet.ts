@@ -21,8 +21,6 @@ export class Bullet extends BaseClass {
     const { currentImage: url, w, h, x, y } = this
     const image = new Image()
     image.src = url
-    console.log(this.ctx)
-
     image.onload = () => {
       this.clearRect()
       this.ctx.drawImage(image, x + w / 2 + 10, y - h / 2, w, h)
@@ -30,10 +28,6 @@ export class Bullet extends BaseClass {
   }
 
   clearRect() {
-    if (this.animationId) {
-      // cancelAnimationFrame(this.animationId)
-      this.animationId = undefined
-    }
     const { x, y, w, h } = this
     this.ctx.clearRect(x + w / 2, y - h / 2, w, h)
   }

@@ -1,19 +1,30 @@
 <script setup lang='ts'>
-import { Plants } from '~/class/index'
-import { Bullet } from '~/class/bullet'
+// import { Plants, Zombies } from '~/class/index'
+// import { Bullet } from '~/class/bullet'
 import { Animation } from '~/class/animation'
+import { Process } from '~/class/process'
+import { PlantFactory, ZombieFactory } from '~/class/factory'
 
 const canvasRef = ref<HTMLCanvasElement>()
 const canvasRef2 = ref<HTMLCanvasElement>()
 const animation = new Animation()
+
 onMounted(() => {
-  console.log(canvasRef.value)
+  // 设置上下文
+  ZombieFactory.setCtx(canvasRef.value!.getContext('2d') as CanvasRenderingContext2D)
+  // 设置上下文
+  PlantFactory.setCtx(canvasRef.value!.getContext('2d') as CanvasRenderingContext2D)
+  const allZombie = Process.createZombie()
+
+  Process.getInstance().pushToExecutionStack(...allZombie)
+  console.log(Process.getInstance().getExecutionStack())
+
   animation.run()
-  Bullet.setCtx(canvasRef2.value!.getContext('2d') as CanvasRenderingContext2D)
+  // Bullet.setCtx(canvasRef2.value!.getContext('2d') as CanvasRenderingContext2D)
 })
 
 const handleClick = (e: MouseEvent) => {
-  const plan = new Plants({ ctx: canvasRef.value!.getContext('2d') as CanvasRenderingContext2D, hp: 200, x: e.offsetX, y: e.offsetY, damage: 10, speedX: 10, bulletType: 'peaBullet', imageKey: 'peaShooter', imgI: 0 } as Plant)
+  const plan = PlantFactory.peaShooter(e)
   animation.pushToStack(plan)
   animation.attack(plan)
 }
@@ -45,3 +56,4 @@ const handleClick = (e: MouseEvent) => {
   z-index: 0;
 }
 </style>
+~/class/process

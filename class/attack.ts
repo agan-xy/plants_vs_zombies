@@ -1,9 +1,11 @@
-import type { Plants, Zombie } from '.'
+import type { Bullet } from './bullet'
+import type { Plants, Zombies } from '.'
 
+// 观察者
 export class Attack {
-  private rowEntities: Record<number, (Plants | Zombie)[]> = {}
+  private rowEntities: Record<number, (Plants | Zombies | Bullet)[]> = {}
 
-  addEntity(entity: Plants | Zombie) {
+  addEntity(entity: Plants | Zombies | Bullet) {
     const row = entity.row
     if (!this.rowEntities[row])
       this.rowEntities[row] = []

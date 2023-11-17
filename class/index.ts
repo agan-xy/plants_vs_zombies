@@ -16,6 +16,7 @@ import { mapAniations } from './mappingAninationPaths'
  * check： 碰撞检测
  */
 
+// 订阅者
 export class Plants extends BaseClass {
   constructor(plantsAttr: Plant) {
     const { imageKey } = pick(plantsAttr, 'imageKey')
@@ -53,19 +54,57 @@ export class Plants extends BaseClass {
   }
 
   createAttack() {
+    this.status = 'attack'
     const { ctx, col, row, x, y, damage, speedX, speedY, bulletType } = this
     return new Bullet({ col, row, x, y, damage, speedX, speedY, bulletType, w: 40, h: 40, attack: false, ctx, role: 'bullet' })
   }
 }
 
-export class Zombie extends BaseClass {
-  constructor(zombiesAttr: BaseAttr) {
-    super(Object.assign({}, zombiesAttr, { role: 'zombie' }))
+export class Zombies extends BaseClass {
+  constructor(zombiesAttr: Zombie) {
+    const { imageKey } = pick(zombiesAttr, 'imageKey')
+    const animations = mapAniations[imageKey]
+    super(Object.assign({}, { speed: -10, role: 'zombie', w: 83, h: 130, animations }, omit(zombiesAttr, 'imageKey')))
   }
 
-  draw() {}
+  draw() {
+    if (this.imgI < this.images.length - 1)
+      this.imgI += 1
+    else
+      this.imgI = 0
+    if (!this.isDie)
+      this.create()
+    else
+      this.die()
+  }
+
+  create() {
+    this.moveX()
+    this.currentImage = this.images[this.imgI]
+    const { currentImage: url, w, h, x, y } = this
+    const image = new Image()
+    image.src = url
+    image.onload = () => {
+      this.clearRect()
+      this.ctx.drawImage(image, x - w / 2, y - h / 4 * 3, w, h)
+    }
+  }
+
+  die() {
+    this.status = 'die'
+    this.setImage()
+    // 执行死亡动画
+    this.clearRect()
+  }
+
+  clearRect() {
+    const { x, y, w, h } = this
+    this.ctx.clearRect(x - w / 2 + 20, y - h / 4 * 3, w + 20, h)
+  }
+
   // 有错误 只为 animation 对象不报错而添加
   createAttack() {
+    this.status = 'attack'
     const { ctx, col, row, x, y, damage, speedX, speedY, bulletType } = this
     return new Bullet({ col, row, x, y, damage, speedX, speedY, bulletType, w: 40, h: 20, attack: false, ctx, role: 'bullet' })
   }
