@@ -40,17 +40,14 @@ export class Plants extends BaseClass {
     const { currentImage: url, w, h, x, y } = this
     const image = new Image()
     image.src = url
-    image.onload = () => {
-      this.clearRect()
-      this.ctx.drawImage(image, x - w / 2, y - h / 2, w, h)
-    }
+    // image.onload = () => {
+    this.ctx.drawImage(image, x - w / 2, y - h / 2, w, h)
+    // }
   }
 
   die() {
     this.status = 'die'
     this.setImage()
-    // 执行死亡动画
-    this.clearRect()
   }
 
   createAttack() {
@@ -64,7 +61,7 @@ export class Zombies extends BaseClass {
   constructor(zombiesAttr: Zombie) {
     const { imageKey } = pick(zombiesAttr, 'imageKey')
     const animations = mapAniations[imageKey]
-    super(Object.assign({}, { speed: -10, role: 'zombie', w: 83, h: 130, animations }, omit(zombiesAttr, 'imageKey')))
+    super(Object.assign({}, { speed: -0.5, role: 'zombie', w: 83, h: 130, animations }, omit(zombiesAttr, 'imageKey')))
   }
 
   draw() {
@@ -83,23 +80,17 @@ export class Zombies extends BaseClass {
     this.currentImage = this.images[this.imgI]
     const { currentImage: url, w, h, x, y } = this
     const image = new Image()
+    console.log(url)
+
     image.src = url
-    image.onload = () => {
-      this.clearRect()
-      this.ctx.drawImage(image, x - w / 2, y - h / 4 * 3, w, h)
-    }
+    // image.onload = () => {
+    this.ctx.drawImage(image, x - w / 2, y - h / 4 * 3, w, h)
+    // }
   }
 
   die() {
     this.status = 'die'
     this.setImage()
-    // 执行死亡动画
-    this.clearRect()
-  }
-
-  clearRect() {
-    const { x, y, w, h } = this
-    this.ctx.clearRect(x - w / 2 + 20, y - h / 4 * 3, w + 20, h)
   }
 
   // 有错误 只为 animation 对象不报错而添加

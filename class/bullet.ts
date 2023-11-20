@@ -7,7 +7,6 @@ export class Bullet extends BaseClass {
     const { bulletType } = pick(bullet, 'bulletType')
     const animations = mapAniations[bulletType]
     super(Object.assign({}, { animations, hp: 0, id: (Math.random() * 10 ** 6).toFixed(6), isDie: false }, bullet))
-    console.log(this.ctx, 123123123)
   }
 
   draw() {
@@ -21,15 +20,9 @@ export class Bullet extends BaseClass {
     const { currentImage: url, w, h, x, y } = this
     const image = new Image()
     image.src = url
-    image.onload = () => {
-      this.clearRect()
-      this.ctx.drawImage(image, x + w / 2 + 10, y - h / 2, w, h)
-    }
-  }
-
-  clearRect() {
-    const { x, y, w, h } = this
-    this.ctx.clearRect(x + w / 2, y - h / 2, w, h)
+    // image.onload = () => {
+    this.ctx.drawImage(image, x + w / 2 + 10, y - h / 2, w, h)
+    // }
   }
 
   // 方法：触发子弹命中目标

@@ -3,11 +3,12 @@ import type { Plants, Zombies } from '.'
 
 // 控制中心
 export class Animation {
+  private static ctx: CanvasRenderingContext2D
   private stack: (Plants | Zombies | Bullet)[] = []
   private animationId: number | null = null
 
-  pushToStack(item: Plants | Zombies | Bullet) {
-    this.stack.push(item)
+  pushToStack(...item: Plants[] | Zombies[] | Bullet[]) {
+    this.stack.push(...item)
   }
 
   popFromStack(): Plants | Zombies | Bullet | undefined {
@@ -19,6 +20,7 @@ export class Animation {
   }
 
   run() {
+    this.clearRect()
     this.stack.forEach((item) => {
       item.draw()
     })
@@ -30,8 +32,19 @@ export class Animation {
     this.pushToStack(item.createAttack())
   }
 
+  clearRect() {
+    if (this.stack.length)
+      Animation.ctx.clearRect(0, 0, 800, 500)
+
+    return this
+  }
+
   stop() {
     cancelAnimationFrame(this.animationId!)
     this.animationId = null
+  }
+
+  static setCtx(ctx: CanvasRenderingContext2D) {
+    this.ctx = ctx
   }
 }

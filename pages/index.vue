@@ -8,25 +8,38 @@ import { PlantFactory, ZombieFactory } from '~/class/factory'
 const canvasRef = ref<HTMLCanvasElement>()
 const canvasRef2 = ref<HTMLCanvasElement>()
 const animation = new Animation()
-
 onMounted(() => {
   // 设置上下文
   ZombieFactory.setCtx(canvasRef.value!.getContext('2d') as CanvasRenderingContext2D)
   // 设置上下文
   PlantFactory.setCtx(canvasRef.value!.getContext('2d') as CanvasRenderingContext2D)
-  const allZombie = Process.createZombie()
 
-  Process.getInstance().pushToExecutionStack(...allZombie)
-  console.log(Process.getInstance().getExecutionStack())
-
+  Process.getInstance().pushToExecutionStack(...Process.createZombie())
+  Animation.setCtx(canvasRef.value!.getContext('2d') as CanvasRenderingContext2D)
   animation.run()
+  runZombie()
   // Bullet.setCtx(canvasRef2.value!.getContext('2d') as CanvasRenderingContext2D)
 })
+function runZombie() {
+  let i = 0
+  let timer: NodeJS.Timeout | null = null
+  timer = setInterval(() => {
+    if (i < Process.getInstance().getExecutionStack().length) {
+      animation.pushToStack(Process.getInstance().getExecutionStack()[i])
+      i++
+    }
+    else {
+      clearInterval(timer!)
+      timer = null
+    }
+  }, 2000)
+}
 
 const handleClick = (e: MouseEvent) => {
   const plan = PlantFactory.peaShooter(e)
   animation.pushToStack(plan)
   animation.attack(plan)
+  // animation.run()
 }
 </script>
 

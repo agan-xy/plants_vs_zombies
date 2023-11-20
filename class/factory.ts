@@ -3,7 +3,7 @@ import { Plants, Zombies } from '.'
 export class ZombieFactory {
   private static ctx: CanvasRenderingContext2D
   static commonZombie(): Zombies {
-    return new Zombies({ ctx: ZombieFactory.ctx, hp: 200, x: Math.random() * 500, y: 1000, damage: 10, speedX: 10, bulletType: 'peaBullet', imageKey: 'commonZombie', imgI: 0 } as Zombie)
+    return new Zombies({ ctx: ZombieFactory.ctx, hp: 200, x: Math.ceil(Math.random() * 500) + 800, y: Math.ceil(Math.random() * 500), damage: 10, speedX: 10, bulletType: 'peaBullet', imageKey: 'commonZombie', imgI: 0 } as Zombie)
   }
 
   static setCtx(ctx: CanvasRenderingContext2D) {

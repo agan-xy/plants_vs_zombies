@@ -38,11 +38,6 @@ export abstract class BaseClass implements BaseAttr {
     this.images = this.animations[this.status]
   }
 
-  clearRect() {
-    const { x, y, w, h } = this
-    this.ctx.clearRect(x - w / 2, y - h / 2, w, h)
-  }
-
   moveX() {
     if (this.role === 'bullet')
       this.x += this.speedX
