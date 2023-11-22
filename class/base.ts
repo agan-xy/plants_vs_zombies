@@ -11,6 +11,7 @@ export abstract class BaseClass implements BaseAttr {
   speedX = 0
   speedY = 0
   attack = false
+  hide = true
   damage!: number
   bulletSpeed!: number
   bulletType = 'peaBullet'

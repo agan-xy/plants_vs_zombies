@@ -16,6 +16,7 @@ onMounted(() => {
 
   Process.getInstance().pushToExecutionStack(...Process.createZombie())
   Animation.setCtx(canvasRef.value!.getContext('2d') as CanvasRenderingContext2D)
+  animation.pushToStack(...Process.getInstance().getExecutionStack())
   animation.run()
   runZombie()
   // Bullet.setCtx(canvasRef2.value!.getContext('2d') as CanvasRenderingContext2D)
@@ -25,7 +26,7 @@ function runZombie() {
   let timer: NodeJS.Timeout | null = null
   timer = setInterval(() => {
     if (i < Process.getInstance().getExecutionStack().length) {
-      animation.pushToStack(Process.getInstance().getExecutionStack()[i])
+      Process.getInstance().getExecutionStack()[i].speed = -0.5
       i++
     }
     else {

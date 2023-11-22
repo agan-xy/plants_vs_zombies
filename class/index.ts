@@ -61,7 +61,7 @@ export class Zombies extends BaseClass {
   constructor(zombiesAttr: Zombie) {
     const { imageKey } = pick(zombiesAttr, 'imageKey')
     const animations = mapAniations[imageKey]
-    super(Object.assign({}, { speed: -0.5, role: 'zombie', w: 83, h: 130, animations }, omit(zombiesAttr, 'imageKey')))
+    super(Object.assign({}, { speed: 0, role: 'zombie', w: 83, h: 100, animations }, omit(zombiesAttr, 'imageKey')))
   }
 
   draw() {
@@ -84,7 +84,7 @@ export class Zombies extends BaseClass {
 
     image.src = url
     // image.onload = () => {
-    this.ctx.drawImage(image, x - w / 2, y - h / 4 * 3, w, h)
+    this.ctx.drawImage(image, x - w / 2, y - h / 2, w, h)
     // }
   }
 
