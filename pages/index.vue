@@ -1,6 +1,4 @@
 <script setup lang='ts'>
-// import { Plants, Zombies } from '~/class/index'
-// import { Bullet } from '~/class/bullet'
 import { Animation } from '~/class/animation'
 import { Process } from '~/class/process'
 import { PlantFactory, ZombieFactory } from '~/class/factory'
@@ -19,7 +17,6 @@ onMounted(() => {
   animation.pushToStack(...Process.getInstance().getExecutionStack())
   animation.run()
   runZombie()
-  // Bullet.setCtx(canvasRef2.value!.getContext('2d') as CanvasRenderingContext2D)
 })
 function runZombie() {
   let i = 0
@@ -39,8 +36,6 @@ function runZombie() {
 const handleClick = (e: MouseEvent) => {
   const plan = PlantFactory.peaShooter(e)
   animation.pushToStack(plan)
-  animation.attack(plan)
-  // animation.run()
 }
 </script>
 

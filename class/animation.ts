@@ -44,6 +44,26 @@ export class Animation {
     this.animationId = null
   }
 
+  // addEntity(entity: Plants | Zombies | Bullet) {
+  //   const row = entity.row
+  //   if (!this.rowEntities[row])
+  //     this.rowEntities[row] = []
+
+  //   this.rowEntities[row].push(entity)
+  // }
+  // 边距检测 只检测最左边和最右边实例
+  processAttacks() {
+    // const plantRowEn
+    const rowEntities: Record<number, (Plants | Zombies | Bullet)[]> = {}
+    // const
+    Object.keys(rowEntities).forEach((row) => {
+      const entitiesInRow = rowEntities[parseInt(row, 10)]
+      if (entitiesInRow.length > 1)
+        console.log(`Entities in row ${row} can attack each other.`)
+        // 处理攻击逻辑
+    })
+  }
+
   static setCtx(ctx: CanvasRenderingContext2D) {
     this.ctx = ctx
   }

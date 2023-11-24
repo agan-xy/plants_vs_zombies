@@ -58,13 +58,20 @@ export class Plants extends BaseClass {
 }
 
 export class Zombies extends BaseClass {
+  isShow = false
   constructor(zombiesAttr: Zombie) {
     const { imageKey } = pick(zombiesAttr, 'imageKey')
     const animations = mapAniations[imageKey]
-    super(Object.assign({}, { speed: 0, role: 'zombie', w: 83, h: 100, animations }, omit(zombiesAttr, 'imageKey')))
+    super(Object.assign({}, { speed: 0, role: 'zombie', w: 83, h: 100, animations }, omit(zombiesAttr, 'imageKey', 'isShow')))
   }
 
   draw() {
+    if (this.x - this.w / 2 > 800)
+      this.isShow = false
+
+    else
+      this.isShow = true
+
     if (this.imgI < this.images.length - 1)
       this.imgI += 1
     else
@@ -80,7 +87,6 @@ export class Zombies extends BaseClass {
     this.currentImage = this.images[this.imgI]
     const { currentImage: url, w, h, x, y } = this
     const image = new Image()
-    console.log(url)
 
     image.src = url
     // image.onload = () => {

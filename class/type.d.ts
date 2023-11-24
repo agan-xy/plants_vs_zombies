@@ -29,6 +29,7 @@ interface Plant extends BaseAttr{
 
 interface Zombie extends BaseAttr{
   imageKey: string
+  isShow: boolean
 }
 
 interface AnimationPath {
@@ -40,5 +41,15 @@ interface AnimationPath {
   injuried: string[]
   // 死亡
   die: string[]
+}
+
+interface Vector {
+  x: number;
+  y: number;
+}
+
+interface Projection {
+  min: number;
+  max: number;
 }
 // export type const Animation

@@ -55,7 +55,7 @@ export abstract class BaseClass implements BaseAttr {
       this.y += this.speed
   }
 
-  getRect() {
+  getBaseClass() {
     const { x, y, w, h } = this
     return { x, y, w, h }
   }
@@ -64,5 +64,72 @@ export abstract class BaseClass implements BaseAttr {
     if (this.hp <= hp)
       return true
     this.hp -= hp
+  }
+
+  // 分离轴定理
+  private getNormals(): Vector[] {
+    const halfW = this.w / 2
+    const halfH = this.h / 2
+    // 计算法线，考虑矩形的实际位置
+    const normals: Vector[] = [
+      { x: 0, y: 1 }, // 上边的法线
+      { x: 1 / Math.sqrt(2), y: 1 / Math.sqrt(2) }, // 右上边的法线
+      { x: 1, y: 0 }, // 右边的法线
+      { x: 1 / Math.sqrt(2), y: -1 / Math.sqrt(2) }, // 右下边的法线
+      { x: 0, y: -1 }, // 下边的法线
+      { x: -1 / Math.sqrt(2), y: -1 / Math.sqrt(2) }, // 左下边的法线
+      { x: -1, y: 0 }, // 左边的法线
+      { x: -1 / Math.sqrt(2), y: 1 / Math.sqrt(2) }, // 左上边的法线
+    ]
+    // 缩放法线到矩形的实际大小，同时考虑矩形的位置
+    return normals.map((normal) => {
+      return { x: normal.x * halfW, y: normal.y * halfH }
+    })
+  }
+
+  // 判断两个矩形是否相交
+  static isColliding(rect1: BaseClass, rect2: BaseClass): boolean {
+    const normals1 = rect1.getNormals()
+    const normals2 = rect2.getNormals()
+
+    // 合并法线
+    const allNormals: Vector[] = [...normals1, ...normals2]
+
+    // 判断是否有分离轴，如果有则说明矩形不相交
+    for (const normal of allNormals) {
+      const proj1 = BaseClass.project(rect1, normal)
+      const proj2 = BaseClass.project(rect2, normal)
+
+      if (!BaseClass.overlaps(proj1, proj2))
+        return false
+    }
+
+    return true
+  }
+
+  // 在指定分离轴上投影矩形
+  private static project(rect: BaseClass, axis: Vector): Projection {
+    const vertices: Vector[] = [
+      { x: rect.x - rect.w / 2, y: rect.y - rect.h / 2 },
+      { x: rect.x + rect.w / 2, y: rect.y - rect.h / 2 },
+      { x: rect.x + rect.w / 2, y: rect.y + rect.h / 2 },
+      { x: rect.x - rect.w / 2, y: rect.y + rect.h / 2 },
+    ]
+
+    let min = Number.MAX_SAFE_INTEGER
+    let max = Number.MIN_SAFE_INTEGER
+
+    for (const vertex of vertices) {
+      const dotProduct = vertex.x * axis.x + vertex.y * axis.y
+      min = Math.min(min, dotProduct)
+      max = Math.max(max, dotProduct)
+    }
+
+    return { min, max }
+  }
+
+  // 判断两个投影是否重叠
+  private static overlaps(proj1: Projection, proj2: Projection): boolean {
+    return proj1.max >= proj2.min && proj2.max >= proj1.min
   }
 }
