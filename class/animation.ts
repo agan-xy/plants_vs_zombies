@@ -1,4 +1,5 @@
 import type { Bullet } from './bullet'
+import { Attack } from './attack'
 import type { Plants, Zombies } from '.'
 
 // 控制中心
@@ -6,9 +7,13 @@ export class Animation {
   private static ctx: CanvasRenderingContext2D
   private stack: (Plants | Zombies | Bullet)[] = []
   private animationId: number | null = null
+  private clearId: NodeJS.Timeout | null = null
 
-  pushToStack(...item: Plants[] | Zombies[] | Bullet[]) {
+  async pushToStack(...item: Plants[] | Zombies[] | Bullet[]) {
     this.stack.push(...item)
+    item.forEach((instance) => {
+      Attack.getInstance().addEntity(instance)
+    })
   }
 
   popFromStack(): Plants | Zombies | Bullet | undefined {
@@ -21,47 +26,42 @@ export class Animation {
 
   run() {
     this.clearRect()
+    // 攻击检测
+    Attack.getInstance().processAttacks()
     this.stack.forEach((item) => {
       item.draw()
+      item.attack && this.attack(item as Plants | Zombies)
     })
-    this.stop()
+    // this.stop()
     this.animationId = requestAnimationFrame(this.run.bind(this))
   }
 
-  attack(item: Plants | Zombies) {
-    this.pushToStack(item.createAttack())
+  async attack(item: Plants | Zombies) {
+    const bullet = await item.createAttack()
+    bullet && this.pushToStack(bullet)
   }
 
   clearRect() {
-    if (this.stack.length)
-      Animation.ctx.clearRect(0, 0, 800, 500)
-
+    if (this.stack.length) {
+      this.clearTime()
+      this.clearId = setTimeout(() => {
+        Animation.ctx.clearRect(0, 0, 800, 500)
+      }, 0)
+    }
     return this
   }
 
-  stop() {
-    cancelAnimationFrame(this.animationId!)
-    this.animationId = null
+  clearTime() {
+    if (this.clearId) {
+      clearTimeout(this.clearId)
+      this.animationId = null
+    }
   }
 
-  // addEntity(entity: Plants | Zombies | Bullet) {
-  //   const row = entity.row
-  //   if (!this.rowEntities[row])
-  //     this.rowEntities[row] = []
-
-  //   this.rowEntities[row].push(entity)
-  // }
-  // 边距检测 只检测最左边和最右边实例
-  processAttacks() {
-    // const plantRowEn
-    const rowEntities: Record<number, (Plants | Zombies | Bullet)[]> = {}
-    // const
-    Object.keys(rowEntities).forEach((row) => {
-      const entitiesInRow = rowEntities[parseInt(row, 10)]
-      if (entitiesInRow.length > 1)
-        console.log(`Entities in row ${row} can attack each other.`)
-        // 处理攻击逻辑
-    })
+  stop() {
+    this.clearTime()
+    cancelAnimationFrame(this.animationId!)
+    this.animationId = null
   }
 
   static setCtx(ctx: CanvasRenderingContext2D) {

@@ -1,7 +1,5 @@
-function getRowAndCol(x: number, y: number) {
-  const ceil = Math.ceil
-  return { row: ceil(x / 100) - 1, col: ceil(y / 100) - 1 }
-}
+import { getRowAndCol } from '~/utils'
+
 // 抽象工厂
 export abstract class BaseClass implements BaseAttr {
   ctx!: CanvasRenderingContext2D
@@ -31,20 +29,23 @@ export abstract class BaseClass implements BaseAttr {
   status: keyof AnimationPath = 'idle'
   constructor(baseAttr: BaseAttr) {
     const { row, col } = getRowAndCol(baseAttr.x, baseAttr.y)
-    Object.assign(this, baseAttr, { x: row * 100 + 50, y: col * 100 + 50, row, col })
-    this.setImage()
+    Object.assign(this, baseAttr, { x: col * 100 + 50, y: row * 100 + 50, row, col })
+    // this.setImage()
   }
 
-  setImage() {
-    this.images = this.animations[this.status]
+  async setImage() {
+    this.images = await Promise.all(this.animations[this.status].map(item => getUrlBase64(item)))
   }
 
   moveX() {
-    if (this.role === 'bullet')
+    if (this.role === 'bullet') {
       this.x += this.speedX
-
-    else
+      this.speedX && (this.col = getRowAndCol(this.x, this.y).col)
+    }
+    else {
       this.x += this.speed
+      this.speed && (this.col = getRowAndCol(this.x, this.y).col)
+    }
   }
 
   moveY() {

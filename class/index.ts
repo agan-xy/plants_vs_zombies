@@ -1,5 +1,6 @@
 import { BaseClass } from './base'
 import { Bullet } from './bullet'
+import { BulletFactory } from './factory'
 import { mapAniations } from './mappingAninationPaths'
 
 /**
@@ -18,6 +19,8 @@ import { mapAniations } from './mappingAninationPaths'
 
 // 订阅者
 export class Plants extends BaseClass {
+  createCount = 0
+  cacheImg: string[] = []
   constructor(plantsAttr: Plant) {
     const { imageKey } = pick(plantsAttr, 'imageKey')
     const animations = mapAniations[imageKey]
@@ -25,10 +28,14 @@ export class Plants extends BaseClass {
   }
 
   draw() {
-    if (this.imgI < this.images.length - 1)
+    if (this.imgI < this.images.length - 1) {
       this.imgI += 1
-    else
+    }
+    else {
       this.imgI = 0
+      this.createCount++
+    }
+
     if (!this.isDie)
       this.create()
     else
@@ -40,9 +47,9 @@ export class Plants extends BaseClass {
     const { currentImage: url, w, h, x, y } = this
     const image = new Image()
     image.src = url
-    // image.onload = () => {
-    this.ctx.drawImage(image, x - w / 2, y - h / 2, w, h)
-    // }
+    image.onload = () => {
+      this.ctx.drawImage(image, x - w / 2, y - h / 2, w, h)
+    }
   }
 
   die() {
@@ -50,15 +57,28 @@ export class Plants extends BaseClass {
     this.setImage()
   }
 
-  createAttack() {
-    this.status = 'attack'
-    const { ctx, col, row, x, y, damage, speedX, speedY, bulletType } = this
-    return new Bullet({ col, row, x, y, damage, speedX, speedY, bulletType, w: 40, h: 40, attack: false, ctx, role: 'bullet' })
+  async createAttack() {
+    if (this.createCount % 30 === 0) {
+      const { ctx, col, row, x, y, damage, speedX, speedY, bulletType } = this
+      const bullet = await BulletFactory.peaBullet({ col, row, x, y, damage, speedX, speedY, bulletType, w: 40, h: 40, attack: false, ctx, role: 'bullet' })
+      return bullet
+    }
+  }
+
+  private async initializeImages() {
+    this.images = await Promise.all(this.animations[this.status].map(item => getUrlBase64(item)))
+  }
+
+  static async createInstance(plantsAttr: Plant): Promise<Plants> {
+    const instance = new Plants(plantsAttr)
+    await instance.initializeImages()
+    return instance
   }
 }
 
 export class Zombies extends BaseClass {
   isShow = false
+  cacheImg: string[] = []
   constructor(zombiesAttr: Zombie) {
     const { imageKey } = pick(zombiesAttr, 'imageKey')
     const animations = mapAniations[imageKey]
@@ -66,6 +86,7 @@ export class Zombies extends BaseClass {
   }
 
   draw() {
+    this.moveX()
     if (this.x - this.w / 2 > 800)
       this.isShow = false
 
@@ -77,26 +98,35 @@ export class Zombies extends BaseClass {
     else
       this.imgI = 0
     if (!this.isDie)
-      this.create()
+      this.isShow && this.create()
     else
       this.die()
   }
 
-  create() {
-    this.moveX()
+  async create() {
     this.currentImage = this.images[this.imgI]
     const { currentImage: url, w, h, x, y } = this
     const image = new Image()
 
     image.src = url
-    // image.onload = () => {
-    this.ctx.drawImage(image, x - w / 2, y - h / 2, w, h)
-    // }
+    image.onload = () => {
+      this.ctx.drawImage(image, x - w / 2, y - h / 2, w, h)
+    }
   }
 
   die() {
     this.status = 'die'
     this.setImage()
+  }
+
+  private async initializeImages() {
+    this.images = await Promise.all(this.animations[this.status].map(item => getUrlBase64(item)))
+  }
+
+  static async createInstance(plantsAttr: Zombie): Promise<Zombies> {
+    const instance = new Zombies(plantsAttr)
+    await instance.initializeImages()
+    return instance
   }
 
   // 有错误 只为 animation 对象不报错而添加

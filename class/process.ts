@@ -26,22 +26,23 @@ export class Process {
     return this.executionStack
   }
 
-  static createZombie() {
+  static async createZombie() {
     // 获取关卡信息 僵尸
     const map: Record<ZombieFactoryMethods, number> = {
       commonZombie: 20,
     }
-    let result: Zombies[] = []
-    function generateRandomNumbers(count: number, key: ZombieFactoryMethods): Zombies[] {
+    const result: Zombies[] = []
+    async function generateRandomNumbers(count: number, key: ZombieFactoryMethods) {
       const randomNumbers: Zombies[] = []
-
       for (let i = 0; i < count; i++)
-        randomNumbers.push(ZombieFactory[key]())
+        randomNumbers.push(await ZombieFactory[key]())
       return randomNumbers
     }
-    Object.keys(map).forEach((item) => {
-      result = generateRandomNumbers(map[item as ZombieFactoryMethods], item as ZombieFactoryMethods)
-    })
+    // 使用 Promise.all 等待所有异步操作完成
+    await Promise.all(Object.keys(map).map(async (item) => {
+      const zombies = await generateRandomNumbers(map[item as ZombieFactoryMethods], item as ZombieFactoryMethods)
+      result.push(...zombies)
+    }))
     return result
   }
 }
