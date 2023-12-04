@@ -1,5 +1,6 @@
 import { BaseClass } from './base'
 import { mapAniations } from './mappingAninationPaths'
+import type { Plants, Zombies } from '.'
 
 export class Bullet extends BaseClass {
   private static ctx: CanvasRenderingContext2D
@@ -26,9 +27,12 @@ export class Bullet extends BaseClass {
   }
 
   // 方法：触发子弹命中目标
-  hitTarget(target: any) {
-    console.log(`Bullet hit the target, causing ${this.damage} damage.`)
+  async hitTarget(target: Zombies | Plants) {
+    // console.log(`Bullet hit the target, causing ${this.damage} damage.`)
     // 在这里可以添加更多逻辑，如目标受伤、子弹销毁等
+    target.reduceHp(this.power)
+    await this.initializeImages()
+    this.isDie = true
   }
 
   private async initializeImages() {
@@ -40,6 +44,8 @@ export class Bullet extends BaseClass {
     await instance.initializeImages()
     return instance
   }
+
+  createAttack() {}
 
   static setCtx(ctx: CanvasRenderingContext2D) {
     this.ctx = ctx

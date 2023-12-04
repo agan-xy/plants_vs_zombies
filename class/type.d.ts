@@ -15,12 +15,13 @@ interface Bullets {
   h: number
   attack: boolean
   role: 'bullet'
+  power: number
+  isDie: boolean
 }
 interface BaseAttr extends Bullets {
   hp: number
   role: 'plant' | 'zombie' | 'bullet'
   id: string
-  isDie: boolean
   animations: Record<keyof AnimationPath, string[]>
 }
 interface Plant extends BaseAttr{

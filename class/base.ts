@@ -9,6 +9,7 @@ export abstract class BaseClass implements BaseAttr {
   speedX = 0
   speedY = 0
   attack = false
+  power = 10
   hide = true
   damage!: number
   bulletSpeed!: number
@@ -65,6 +66,10 @@ export abstract class BaseClass implements BaseAttr {
     if (this.hp <= hp)
       return true
     this.hp -= hp
+  }
+
+  hitTarget(target: any) {
+
   }
 
   // 分离轴定理

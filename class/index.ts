@@ -19,7 +19,7 @@ import { mapAniations } from './mappingAninationPaths'
 
 // 订阅者
 export class Plants extends BaseClass {
-  createCount = 0
+  createCount = Date.now() + 200
   cacheImg: string[] = []
   constructor(plantsAttr: Plant) {
     const { imageKey } = pick(plantsAttr, 'imageKey')
@@ -58,9 +58,12 @@ export class Plants extends BaseClass {
   }
 
   async createAttack() {
-    if (this.createCount % 30 === 0) {
+    const date = Date.now()
+    if (this.createCount - date < -2000) {
+      this.createCount = date
       const { ctx, col, row, x, y, damage, speedX, speedY, bulletType } = this
-      const bullet = await BulletFactory.peaBullet({ col, row, x, y, damage, speedX, speedY, bulletType, w: 40, h: 40, attack: false, ctx, role: 'bullet' })
+      const bullet = await BulletFactory.peaBullet({ col, row, x, y, damage, speedX, speedY, bulletType, w: 40, h: 40, attack: false, ctx, role: 'bullet', power: 10, isDie: false })
+      this.createCount = date
       return bullet
     }
   }
@@ -133,6 +136,6 @@ export class Zombies extends BaseClass {
   createAttack() {
     this.status = 'attack'
     const { ctx, col, row, x, y, damage, speedX, speedY, bulletType } = this
-    return new Bullet({ col, row, x, y, damage, speedX, speedY, bulletType, w: 40, h: 20, attack: false, ctx, role: 'bullet' })
+    return new Bullet({ col, row, x, y, damage, speedX, speedY, bulletType, w: 40, h: 20, attack: false, ctx, role: 'bullet', power: 10, isDie: false })
   }
 }

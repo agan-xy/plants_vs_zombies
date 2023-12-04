@@ -7,7 +7,7 @@ export const peaShooter = {
 
 export const peaBullet = {
   idle: ['/bullet/pea/idle/bullet.png'],
-  attack: ['/bullet/pea/idle/bullet_hit.png'],
+  attack: ['/bullet/pea/attack/bullet_hit.png'],
   injuried: [],
   die: [],
 }
