@@ -1,5 +1,4 @@
 import { BaseClass } from './base'
-import { Bullet } from './bullet'
 import { BulletFactory } from './factory'
 import { mapAniations } from './mappingAninationPaths'
 
@@ -19,7 +18,7 @@ import { mapAniations } from './mappingAninationPaths'
 
 // 订阅者
 export class Plants extends BaseClass {
-  createCount = Date.now() + 200
+  createCount = 0
   cacheImg: string[] = []
   constructor(plantsAttr: Plant) {
     const { imageKey } = pick(plantsAttr, 'imageKey')
@@ -132,10 +131,19 @@ export class Zombies extends BaseClass {
     return instance
   }
 
+  async hitTarget(target: Plants) {
+    // console.log(`Bullet hit the target, causing ${this.damage} damage.`)
+    // 在这里可以添加更多逻辑，如目标受伤、子弹销毁等
+    this.speed = 0
+    target.reduceHp(this.power)
+    await this.initializeImages()
+  }
+
   // 有错误 只为 animation 对象不报错而添加
   createAttack() {
-    this.status = 'attack'
-    const { ctx, col, row, x, y, damage, speedX, speedY, bulletType } = this
-    return new Bullet({ col, row, x, y, damage, speedX, speedY, bulletType, w: 40, h: 20, attack: false, ctx, role: 'bullet', power: 10, isDie: false })
+    // this.status = 'attack'
+    // const { ctx, col, row, x, y, damage, speedX, speedY, bulletType } = this
+    // return new Bullet({ col, row, x, y, damage, speedX, speedY, bulletType, w: 40, h: 20, attack: false, ctx, role: 'bullet', power: 10, isDie: false })
+    // this.speed = 0
   }
 }
