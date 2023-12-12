@@ -31,6 +31,10 @@ export class Attack {
     return this.rowEntities
   }
 
+  clearAttack() {
+    this.rowEntities = {}
+  }
+
   processAttacks() {
     const collisions: AttackEvent[] = []
     for (const row in this.rowEntities) {
@@ -52,7 +56,8 @@ export class Attack {
       if ((zombiesInRow.length > 0 && bulletInRow.length) || (zombiesInRow.length > 0 && plantsInRow.length)) {
         const result = this.detectCollisions(entities)
 
-        result && collisions.push(...result)
+        if (result)
+          collisions.push(...result)
       }
     }
     return collisions
@@ -73,12 +78,13 @@ export class Attack {
         }
       }
     }
+
     return collisions
   }
 
   handleCollision(entityA: Plants | Zombies | Bullet, entityB: Plants | Zombies | Bullet): AttackEvent | undefined {
     // 处理碰撞的逻辑，可以根据具体情况来实现
-    console.log(`Collision between ${entityA.role} and ${entityB.role}`)
+    // console.log(`Collision between ${entityA.role} and ${entityB.role}`)
     // 这里可以调用相应的处理函数，比如造成伤害、移除实体等
     // 子弹碰撞僵尸
     if (entityA.role === 'bullet' && entityB.role === 'zombie') {

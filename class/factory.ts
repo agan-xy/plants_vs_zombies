@@ -4,7 +4,7 @@ import { Plants, Zombies } from '.'
 export class ZombieFactory {
   private static ctx: CanvasRenderingContext2D
   static async commonZombie(): Promise<Zombies> {
-    const commonZombie = await Zombies.createInstance({ ctx: ZombieFactory.ctx, hp: 200, x: Math.ceil(Math.random() * 500) + 800, y: Math.ceil(Math.random() * 500), damage: 10, speedX: 10, bulletType: 'peaBullet', imageKey: 'commonZombie', imgI: 0 } as Zombie)
+    const commonZombie = await Zombies.createInstance({ ctx: ZombieFactory.ctx, hp: 30, x: Math.ceil(Math.random() * 500) + 800, y: Math.ceil(Math.random() * 500), damage: 10, speedX: 10, bulletType: 'peaBullet', imageKey: 'commonZombie', imgI: 0 } as Zombie)
     return commonZombie
     // return new Zombies({ ctx: ZombieFactory.ctx, hp: 200, x: Math.ceil(Math.random() * 500) + 800, y: Math.ceil(Math.random() * 500), damage: 10, speedX: 10, bulletType: 'peaBullet', imageKey: 'commonZombie', imgI: 0 } as Zombie)
   }
@@ -16,7 +16,7 @@ export class ZombieFactory {
 export class PlantFactory {
   private static ctx: CanvasRenderingContext2D
   static async peaShooter(e: MouseEvent): Promise<Plants> {
-    const peaShooter = await Plants.createInstance({ ctx: PlantFactory.ctx, hp: 200, x: e.offsetX, y: e.offsetY, damage: 10, speedX: 10, bulletType: 'peaBullet', imageKey: 'peaShooter', imgI: 0 } as Plant)
+    const peaShooter = await Plants.createInstance({ ctx: PlantFactory.ctx, hp: 30, x: e.offsetX, y: e.offsetY, damage: 10, speedX: 10, bulletType: 'peaBullet', imageKey: 'peaShooter', imgI: 0 } as Plant)
     return peaShooter
     // return new Plants({ ctx: PlantFactory.ctx, hp: 200, x: e.offsetX, y: e.offsetY, damage: 10, speedX: 10, bulletType: 'peaBullet', imageKey: 'peaShooter', imgI: 0 } as Plant)
   }

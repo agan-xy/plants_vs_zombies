@@ -65,6 +65,7 @@ export abstract class BaseClass implements BaseAttr {
   reduceHp(hp: number) {
     if (this.hp <= hp)
       return true
+
     this.hp -= hp
   }
 

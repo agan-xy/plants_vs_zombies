@@ -76,6 +76,15 @@ export class Plants extends BaseClass {
     await instance.initializeImages()
     return instance
   }
+
+  async hitTarget(target: Zombies) {
+    // console.log(`Bullet hit the target, causing ${this.damage} damage.`)
+    // 在这里可以添加更多逻辑，如目标受伤、子弹销毁等
+    this.speed = 0
+    const isDie = target.reduceHp(this.power)
+    target.isDie = !!isDie
+    // await this.initializeImages()
+  }
 }
 
 export class Zombies extends BaseClass {
@@ -135,8 +144,9 @@ export class Zombies extends BaseClass {
     // console.log(`Bullet hit the target, causing ${this.damage} damage.`)
     // 在这里可以添加更多逻辑，如目标受伤、子弹销毁等
     this.speed = 0
-    target.reduceHp(this.power)
-    await this.initializeImages()
+    const isDie = target.reduceHp(this.power)
+    target.isDie = !!isDie
+    // await this.initializeImages()
   }
 
   // 有错误 只为 animation 对象不报错而添加
